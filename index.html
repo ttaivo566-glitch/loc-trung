@@ -115,12 +115,12 @@ code{background:var(--bg);padding:2px 6px;border-radius:6px;font-size:13px}
     <li>Dán key vào ô 🔑 ở đầu trang. Key được lưu trong trình duyệt của bạn.</li>
     <li>Với mỗi Google Sheet: bấm <b>Chia sẻ</b> → <b>Bất kỳ ai có đường liên kết</b> → vai trò <b>Người xem</b>. API key chỉ đọc được sheet đã chia sẻ kiểu này.</li>
   </ol>
-  <p class="note">Nếu file trên Drive là .xlsx (không phải Google Sheet gốc), hãy mở bằng Google Sheets rồi chọn <b>Tệp → Lưu dưới dạng Google Trang tính</b> trước khi lấy link.</p>
+  <p class="note">Nếu file trên Drive là .xlsx (không phải Google Sheet gốc), chương trình tự tải file về qua <b>Google Drive API</b>. Bạn cần bật thêm <b>Google Drive API</b> ở bước 3 (và thêm vào danh sách giới hạn của key ở bước 5 nếu có). Với loại này chương trình đọc được tab đầu tiên và các tab còn lại trong danh sách chọn trang tính.</p>
   <div style="text-align:right"><button class="btn sm" onclick="dlg.close()">Đã hiểu</button></div>
 </dialog>
 
 <script>
-const $=(e,s)=>e.querySelector(s), $$=(e,s)=>[...e.querySelectorAll(s)];
+const $=(e,s)=>s?e.querySelector(s):document.querySelector(e), $$=(e,s)=>[...e.querySelectorAll(s)];
 const P={A:{rows:null},B:{rows:null}};
 const letter=i=>{let s='';i++;while(i>0){s=String.fromCharCode(65+(i-1)%26)+s;i=Math.floor((i-1)/26)}return s};
 const tick=()=>new Promise(r=>setTimeout(r,40));
@@ -194,7 +194,9 @@ async function readLink(id,url){const p=document.getElementById('p'+id),err=$(p,
  const k=key.value.trim();if(!k)return err.textContent='Hãy dán Google API key vào ô 🔑 ở đầu trang trước.';
  try{load(true,'Đang kết nối Google Sheets…',30);
   const r=await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${m[1]}?fields=properties.title,sheets.properties(sheetId,title)&key=${k}`);
-  const j=await r.json();if(j.error)throw new Error(gerr(j.error));
+  const j=await r.json();
+  if(j.error&&j.error.code===400&&/Office file/i.test(j.error.message||''))return await readDrive(id,m[1],k);
+  if(j.error)throw new Error(gerr(j.error));
   const tabs=j.sheets.map(s=>s.properties);
   P[id]={mode:'link',sid:m[1],name:j.properties.title,hdr:1,kc:'',sc:''};
   fillTabs(id,tabs.map(t=>[t.title,t.title]));
@@ -202,6 +204,18 @@ async function readLink(id,url){const p=document.getElementById('p'+id),err=$(p,
   await useTab(id,t.title);$(p,'.nm').textContent='🔗 '+j.properties.title;lockMode(id,'link');
  }catch(e){err.textContent=e.message;P[id]={rows:null};}finally{load(false)}}
 
+async function readDrive(id,fid,k){
+ load(true,'File .xlsx trên Drive – đang tải về…',50);
+ const base=`https://www.googleapis.com/drive/v3/files/${fid}`,q=`supportsAllDrives=true&key=${k}`;
+ const [mr,r]=await Promise.all([fetch(`${base}?fields=name&${q}`),fetch(`${base}?alt=media&${q}`)]);
+ if(!r.ok){let e={};try{e=(await r.json()).error||{}}catch(x){}
+  if(/Drive API/i.test(e.message||''))throw new Error('Chưa bật Google Drive API cho dự án của key. Vào APIs & Services → Library → Google Drive API → Enable (nếu key có giới hạn API thì thêm Google Drive API vào danh sách).');
+  throw new Error(gerr({code:r.status,message:e.message}))}
+ const name=mr.ok?(await mr.json()).name:'file.xlsx';
+ const wb=XLSX.read(await r.arrayBuffer(),{type:'array'});
+ P[id]={mode:'file',wb,name,hdr:1,kc:'',sc:''};
+ fillTabs(id,wb.SheetNames.map(n=>[n,n]));useSheet(id,wb.SheetNames[0]);
+ $('#p'+id+' .nm').textContent='🔗 '+name+' (xlsx trên Drive)';lockMode(id,'link');}
 function gerr(e){const c=e.code;
  if(c===403)return 'Google từ chối (403). Hãy chia sẻ sheet ở chế độ "Bất kỳ ai có đường liên kết – Người xem" và bật Google Sheets API cho key.';
  if(c===404)return 'Không tìm thấy Sheet (404). Kiểm tra lại link, hoặc file là .xlsx chưa chuyển sang Google Trang tính.';
