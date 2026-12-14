@@ -127,7 +127,7 @@ const tick=()=>new Promise(r=>setTimeout(r,40));
 function load(on,t,p){ld.classList.toggle('on',on);if(t)lt.textContent=t;if(p!=null)lp.style.width=p+'%'}
 
 const key=document.getElementById('apikey');
-const DEFAULT_KEY='AIzaSyAdrb0gEicygOORh_WIa1efCHUvAhKTKsE';/* ← dán API key của bạn vào giữa 2 dấu nháy, ví dụ 'AIzaSy...' */
+const DEFAULT_KEY='';/* ← dán API key của bạn vào giữa 2 dấu nháy, ví dụ 'AIzaSy...' */
 key.value=DEFAULT_KEY||localStorage.getItem('gkey')||'';
 if(DEFAULT_KEY)document.querySelector('.key').style.display='none';
 key.onchange=()=>localStorage.setItem('gkey',key.value.trim());
@@ -206,7 +206,7 @@ async function readLink(id,url){const p=document.getElementById('p'+id),err=$(p,
 
 async function readDrive(id,fid,k){
  load(true,'File .xlsx trên Drive – đang tải về…',50);
- const base=`https://www.googleapis.com/drive/v3/files/${fid}`,q=`supportsAllDrives=true&key=${k}`;
+ const base=`https://www.googleapis.com/drive/v3/files/${fid}`,q=`key=${k}`;
  const [mr,r]=await Promise.all([fetch(`${base}?fields=name&${q}`),fetch(`${base}?alt=media&${q}`)]);
  if(!r.ok){let e={};try{e=(await r.json()).error||{}}catch(x){}
   if(/Drive API/i.test(e.message||''))throw new Error('Chưa bật Google Drive API cho dự án của key. Vào APIs & Services → Library → Google Drive API → Enable (nếu key có giới hạn API thì thêm Google Drive API vào danh sách).');
@@ -218,7 +218,7 @@ async function readDrive(id,fid,k){
  $('#p'+id+' .nm').textContent='🔗 '+name+' (xlsx trên Drive)';lockMode(id,'link');}
 function gerr(e){const c=e.code;
  if(c===403)return 'Google từ chối (403). Hãy chia sẻ sheet ở chế độ "Bất kỳ ai có đường liên kết – Người xem" và bật Google Sheets API cho key.';
- if(c===404)return 'Không tìm thấy Sheet (404). Kiểm tra lại link, hoặc file là .xlsx chưa chuyển sang Google Trang tính.';
+ if(c===404)return 'Không tìm thấy file (404). Thường do file chưa chia sẻ "Bất kỳ ai có đường liên kết – Người xem" (Google báo 404 cho file riêng tư), hoặc link bị sai.'+(e.message?' [Google: '+e.message+']':'');
  if(c===400)return 'API key không hợp lệ hoặc file không phải Google Sheet gốc (400): '+e.message;
  return e.message}
 
