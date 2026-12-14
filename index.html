@@ -170,10 +170,10 @@ function lockMode(id,m){const p=document.getElementById('p'+id);
  drop.addEventListener('drop',x=>{const f=x.dataTransfer.files[0];f&&readFile(id,f)});
  $(p,'.go').onclick=()=>readLink(id,$(p,'.url').value.trim());
  $(p,'.reset').onclick=()=>{P[id]={rows:null};inp.value='';err.textContent='';lockMode(id,null);check()};
- $(p,'.tab').onchange=e=>S.mode==='file'?useSheet(id,e.target.value):useTab(id,e.target.value);
- $(p,'.hdr').oninput=e=>{S.hdr=Math.max(1,+e.target.value||1);cols_(id);preview(id);check()};
- $(p,'.kc').onchange=e=>{S.kc=e.target.value;check()};
- $(p,'.sc').onchange=e=>{S.sc=e.target.value};
+ $(p,'.tab').onchange=e=>P[id].mode==='file'?useSheet(id,e.target.value):useTab(id,e.target.value);
+ $(p,'.hdr').oninput=e=>{P[id].hdr=Math.max(1,+e.target.value||1);cols_(id);preview(id);check()};
+ $(p,'.kc').onchange=e=>{P[id].kc=e.target.value;check()};
+ $(p,'.sc').onchange=e=>{P[id].sc=e.target.value};
 });
 
 async function readFile(id,f){const err=$('#p'+id+' .e');err.textContent='';
