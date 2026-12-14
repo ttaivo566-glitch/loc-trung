@@ -243,7 +243,8 @@ function preview(id){const S=P[id],p=document.getElementById('p'+id),n=Math.min(
  S.rows.slice(0,12).forEach((r,i)=>{h+=`<tr data-r="${i+1}" class="${i+1===S.hdr?'h':''}"><td>${i+1}</td>`+Array.from({length:n},(_,c)=>`<td>${esc(r[c]??'')}</td>`).join('')+'</tr>'});
  const pv=$(p,'.pv');pv.innerHTML=h+'</table>';
  $$(pv,'tr[data-r]').forEach(tr=>tr.onclick=()=>{S.hdr=+tr.dataset.r;$(p,'.hdr').value=S.hdr;cols_(id);preview(id);check()});}
-function check(){go.disabled=!(P.A.rows&&P.B.rows&&P.A.kc!==''&&P.B.kc!=='')}
+function check(){const ok=!!(P.A.rows&&P.B.rows&&P.A.kc!==''&&P.B.kc!=='');go.disabled=!ok;
+ gerr_.textContent=ok?'':(!(P.A.rows&&P.B.rows)?'Cần tải đủ cả file A và file B.':'Hãy chọn "Cột dò" ở cả file A và file B để bật nút Phân tích.')}
 
 /* ---- phân tích ---- */
 let R=null;
