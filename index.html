@@ -127,7 +127,7 @@ const tick=()=>new Promise(r=>setTimeout(r,40));
 function load(on,t,p){ld.classList.toggle('on',on);if(t)lt.textContent=t;if(p!=null)lp.style.width=p+'%'}
 
 const key=document.getElementById('apikey');
-const DEFAULT_KEY='';/* ← dán API key của bạn vào giữa 2 dấu nháy, ví dụ 'AIzaSy...' */
+const DEFAULT_KEY='AIzaSyAdrb0gEicygOORh_WIa1efCHUvAhKTKsE';/* ← dán API key của bạn vào giữa 2 dấu nháy, ví dụ 'AIzaSy...' */
 key.value=DEFAULT_KEY||localStorage.getItem('gkey')||'';
 if(DEFAULT_KEY)document.querySelector('.key').style.display='none';
 key.onchange=()=>localStorage.setItem('gkey',key.value.trim());
